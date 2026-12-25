@@ -23,6 +23,7 @@
 @endif
 <p class="home-end"><button data-theme><svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg><span>Light or dark</span></button></p>
 </main>
+<script src="/assets/grid.js"></script>
 <script src="/assets/app.js" defer></script>
 </body>
 </html>
