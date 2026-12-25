@@ -3,13 +3,17 @@ name: codebook-library
 services:
   app:
     build: .
-    user: "1000:1000"
+    # Who reads the projects. Must be allowed to read them.
+    user: "${OWNER:-1000:1000}"
     restart: unless-stopped
-    working_dir: ${PWD}
     ports:
-      - "127.0.0.1:4701:8000" # this computer only
+      - "127.0.0.1:${PORT:-4701}:8000" # this computer only: the pages hold source code
+    environment:
+      LIBRARY_PROJECTS: ${PROJECTS:?Write the folder with your projects in .env, such as PROJECTS=/home/me/projects}
     volumes:
       # The same path as outside, so that the link to the editor is right. Read only: this app never changes a project.
-      - ${PROJECTS:-/opt/projects}:${PROJECTS:-/opt/projects}:ro
-      - ./storage:${PWD}/storage
-      - ./bootstrap/cache:${PWD}/bootstrap/cache
+      - ${PROJECTS}:${PROJECTS}:ro
+      - pages:/app/storage/books
+
+volumes:
+  pages:

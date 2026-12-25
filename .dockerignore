@@ -1,1 +1,7 @@
-*
+.git
+.env
+compose*.yaml
+node_modules
+storage/books
+tests
+vendor

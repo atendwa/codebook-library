@@ -2,12 +2,17 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "atendwa/codebook-library",
     "type": "project",
-    "description": "Every Codebook on this computer in one place.",
-    "keywords": [],
+    "description": "Every Codebook on your computer in one place.",
+    "keywords": [
+        "documentation",
+        "codebook",
+        "laravel",
+        "onboarding"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "atendwa/codebook": "*@dev",
+        "atendwa/codebook": "^0.2.2",
         "laravel/framework": "^13.17"
     },
     "require-dev": {
@@ -29,6 +34,9 @@
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ]
     },
     "config": {
@@ -39,13 +47,5 @@
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../codebook",
-            "options": {
-                "symlink": true
-            }
-        }
-    ]
+    "homepage": "https://github.com/atendwa/codebook-library"
 }
