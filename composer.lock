@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ed34b798e0f10ace0a113f6d2c8f032f",
+    "content-hash": "dfcc8972e6fcb86732f39ca0e9e9458c",
     "packages": [
         {
             "name": "atendwa/codebook",
-            "version": "v0.2.2",
+            "version": "v0.3.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/atendwa/codebook.git",
-                "reference": "cb6c086d1331868975b1ca28bda4a39c1517dfcd"
+                "reference": "ddf58ea2f807d1887a1659973a78b4904b7d5ac4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/atendwa/codebook/zipball/cb6c086d1331868975b1ca28bda4a39c1517dfcd",
-                "reference": "cb6c086d1331868975b1ca28bda4a39c1517dfcd",
+                "url": "https://api.github.com/repos/atendwa/codebook/zipball/ddf58ea2f807d1887a1659973a78b4904b7d5ac4",
+                "reference": "ddf58ea2f807d1887a1659973a78b4904b7d5ac4",
                 "shasum": ""
             },
             "require": {
@@ -65,10 +65,10 @@
             ],
             "support": {
                 "issues": "https://github.com/atendwa/codebook/issues",
-                "source": "https://github.com/atendwa/codebook/tree/v0.2.2"
+                "source": "https://github.com/atendwa/codebook/tree/v0.3.3"
             },
-            "time": "2026-12-25T08:57:53+00:00",
-            "published-time": "2026-12-25T08:56:56+00:00"
+            "time": "2026-12-25T11:07:42+00:00",
+            "published-time": "2026-12-25T11:06:14+00:00"
         },
         {
             "name": "brick/math",
