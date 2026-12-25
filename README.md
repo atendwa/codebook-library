@@ -46,6 +46,8 @@ It looks in the folder that holds `codebook-library`. For another one, set `LIBR
 
 ## Work on it
 
+How it works is in its own book, `.codebook/`: it is on your shelf when this folder is among your projects.
+
 `composer test` runs the tests. To try it with your own copy of Codebook, put it in `compose.override.yaml`, which git ignores:
 
 ```yaml
