@@ -9,7 +9,7 @@ needs: [from-folder-to-page]
 
 ```codebook
 show: app/Http/OnlyThisComputer.php#OnlyThisComputer.handle
-focus: abort_unless
+focus: abort_if
 ```
 
 There is no sign-in, because it is meant for one person on their own computer. Two things protect the code: `compose.yaml` opens the port only on

@@ -7,6 +7,7 @@
     <testsuites>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+            <directory>tests/Arch</directory>
         </testsuite>
     </testsuites>
     <source>
@@ -15,6 +16,7 @@
         </include>
     </source>
     <php>
+        <env name="APP_ENV" value="local"/>
         <env name="CACHE_STORE" value="array"/>
     </php>
 </phpunit>

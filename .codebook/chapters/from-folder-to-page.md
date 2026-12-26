@@ -6,7 +6,7 @@ needs: [what-it-is]
 ---
 
 ```codebook
-show: app/Library.php#Library.books
+show: app/Library.php#Library
 focus: depth
 focus: exclude(self::SKIP)
 focus: Cache::forever
@@ -15,7 +15,7 @@ focus: $number
 
 A book is a `book.json` in a folder `.codebook` or `docs/codebook`, at most six folders deep. If two have the same short name, the second gets a number
 behind it. Folders in `SKIP` are left out. One is `.claude`: agents keep other checkouts of a project there, and its book would be on the shelf twice.
-The numbers follow the order of the folders, so they can change when a book is added before them.
+`ignoreDotFiles(false)` is needed because `.codebook` is itself a hidden folder. The numbers follow the order of the folders, so they can change when a book is added before them.
 
 The book itself says what its project is, with `type` and `public` in `book.json`. Nothing is guessed from the code: a book without a `type`, or with one that
 `TYPES` does not have, gets no tag and is only in the tab All. The tabs and the search run in the browser, over the text that is on the cards. They do not

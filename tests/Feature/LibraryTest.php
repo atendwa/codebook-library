@@ -1,68 +1,80 @@
 <?php
 
-namespace Tests\Feature;
+declare(strict_types=1);
 
+use App\Library;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
-use Tests\TestCase;
 
-class LibraryTest extends TestCase
-{
-    private string $projects;
+it('gathers the books and leaves out the ones that are not yours', function (): void {
+    $this->get('/')->assertOk()
+        ->assertSeeInOrder(['Other shop', 'b/shop', 'Shop', 'a/shop'])
+        ->assertSee('/shop-2/index.html')
+        ->assertDontSee('Not mine');
+});
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->projects = sys_get_temp_dir().'/library-'.uniqid();
-        config(['library.projects' => $this->projects]);
-        $this->app->useStoragePath("{$this->projects}-storage");
+it('shows a book with a link back and one to the editor', function (): void {
+    $this->get('/shop')->assertRedirect('/shop/index.html');
+    $this->get('/shop/first.html')->assertOk()
+        ->assertSee('First chapter')
+        ->assertSee('<a class="all-books" href="/">', false)
+        ->assertSee("file={$this->projects}/a/shop/{file}", false);
+});
 
-        foreach (['a/shop/.codebook' => 'Shop', 'b/shop/docs/codebook' => 'Other shop', 'a/shop/vendor/x/.codebook' => 'Not mine', 'a/shop/.claude/worktrees/x/.codebook' => 'Not mine'] as $folder => $title) {
-            File::ensureDirectoryExists("{$this->projects}/{$folder}/chapters");
-            File::put("{$this->projects}/{$folder}/book.json", json_encode(['title' => $title, 'slug' => 'shop', 'source' => ['src'], 'parts' => [['title' => 'One', 'chapters' => ['first']]]]));
-            File::put("{$this->projects}/{$folder}/chapters/first.md", "---\ntitle: First chapter\nsummary: One.\n---\n\nText.\n");
-        }
-        File::ensureDirectoryExists("{$this->projects}/a/shop/src");
-        File::put("{$this->projects}/a/shop/src/Order.php", "<?php\nclass Order {}\n");
-    }
+it('sends the assets of Codebook and nothing else', function (): void {
+    $this->get('/assets/style.css')->assertOk();
+    $this->get('/assets/nothing.css')->assertNotFound();
+    $this->get('/nothing/index.html')->assertNotFound();
+    $this->get('/shop/..%2f..%2f..%2fcomposer.json')->assertNotFound();
+});
 
-    protected function tearDown(): void
-    {
-        File::deleteDirectory($this->projects);
-        File::deleteDirectory("{$this->projects}-storage");
-        parent::tearDown();
-    }
+it('answers only to this computer', function (string $host, int $status): void {
+    $this->get("http://{$host}/")->assertStatus($status);
+})->with([['localhost', 200], ['127.0.0.1', 200], ['elsewhere.test', 403], ['localhost.elsewhere.test', 403]]);
 
-    public function test_it_gathers_books_and_shows_one(): void
-    {
-        $this->get('/')->assertOk()->assertSeeInOrder(['Other shop', 'b/shop', 'Shop', 'a/shop'])->assertSee('/shop-2/index.html')->assertDontSee('Not mine');
-        $this->get('/shop')->assertRedirect('/shop/index.html');
-        $this->get('/shop/first.html')->assertOk()->assertSee('First chapter')->assertSee('<a class="all-books" href="/">', false)->assertSee("file={$this->projects}/a/shop/{file}", false);
-        $this->get('/assets/style.css')->assertOk();
-        $this->get('/nothing/index.html')->assertNotFound();
-        $this->get('/shop/..%2f..%2f..%2fcomposer.json')->assertNotFound();
-        $this->get('http://elsewhere.test/')->assertForbidden();
-    }
+it('has a tab and a tag for each type of book', function (): void {
+    $this->get('/')->assertDontSee('class="tag"', false)->assertDontSee('value="package"', false);
 
-    public function test_books_have_a_tab_and_a_tag_for_their_type(): void
-    {
-        $this->get('/')->assertDontSee('class="tag"', false)->assertDontSee('value="package"', false);
+    $this->book('a/shop/.codebook', ['type' => 'package', 'public' => true]);
+    $this->book('b/shop/docs/codebook', ['type' => 'mobile']);
 
-        foreach (['a/shop/.codebook' => ['type' => 'package', 'public' => true], 'b/shop/docs/codebook' => ['type' => 'mobile']] as $folder => $fields) {
-            $file = "{$this->projects}/{$folder}/book.json";
-            File::put($file, json_encode([...json_decode(File::get($file), true), ...$fields]));
-        }
+    $this->get('/')->assertOk()
+        ->assertSee('Packages 1')
+        ->assertSee('Mobile apps 1')
+        ->assertDontSee('Projects 0')
+        ->assertSee('<span class="tag">Public package</span>', false)
+        ->assertSee('<span class="tag">Mobile app</span>', false);
+});
 
-        $this->get('/')->assertOk()->assertSee('Packages 1')->assertSee('Mobile apps 1')->assertDontSee('Projects 0')
-            ->assertSee('<span class="tag">Public package</span>', false)->assertSee('<span class="tag">Mobile app</span>', false);
+it('survives a book.json that makes no sense', function (string $content): void {
+    File::put("{$this->projects}/b/shop/docs/codebook/book.json", $content);
 
-        File::put($file, json_encode(['title' => 'Odd', 'type' => ['nonsense']]));
-        $this->get('/')->assertOk()->assertSee('Odd');
-    }
+    $this->get('/')->assertOk()->assertSee('b/shop');
+})->with(['{"title": ["a"], "type": ["nonsense"], "color": 5}', 'not json', '"text"', '']);
 
-    public function test_a_new_book_is_found_without_visiting_the_shelf(): void
-    {
-        Cache::forever('books', []);
-        $this->get('/shop/index.html')->assertOk();
-    }
-}
+it('says so when a book is not true any more', function (): void {
+    $this->get('/')->assertDontSee('Something in it is not true');
+
+    File::put("{$this->projects}/a/shop/.codebook/chapters/first.md", "---\ntitle: First\nsummary: One.\n---\n\n[Gone](src/Gone.php#Gone)\n");
+    $this->get('/shop/index.html')->assertOk();
+
+    $this->get('/')->assertSee('Something in it is not true');
+});
+
+it('finds a new book without a visit to the shelf', function (): void {
+    Cache::forever('books', []);
+
+    $this->get('/shop/index.html')->assertOk();
+});
+
+it('starts the names of files where the book says', function (string $root, string $expected): void {
+    $this->book('a/shop/.codebook', ['root' => str_replace('{projects}', $this->projects, $root)]);
+
+    expect(app(Library::class)->books()['shop']['root'])->toBe($this->projects . $expected);
+})->with([['../..', '/a'], ['{projects}/b', '/b'], ['', '/a/shop']]);
+
+it('says when there are no books', function (): void {
+    File::cleanDirectory($this->projects);
+
+    $this->get('/')->assertOk()->assertSee('No books in');
+});
