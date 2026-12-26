@@ -42,7 +42,7 @@
 </form>
 <ul class="shelf">
 @foreach ($books as $key => $book)
-<li class="book" data-type="{{ $book['type'] }}" data-color="{{ $book['color'] }}"><a href="/{{ $key }}/index.html"><span class="cover"><small>{{ $book['mode'] === 'documentation' ? 'Documentation' : 'Learn' }}@if ($book['tag'])<span class="tag">{{ $book['tag'] }}</span>@endif</small><b>{{ $book['title'] }}</b></span><div class="meter"><i></i></div><p>{{ $book['summary'] }}</p><p class="book-facts"><span data-book="{{ $book['slug'] }}" data-chapters="{{ $book['chapters'] }}">{{ $book['chapters'] }} chapters</span><span>{{ $book['place'] }}</span>@if ($book['isBroken'])<span class="badge changed">Something in it is not true</span>@endif</p></a></li>
+<li class="book" data-type="{{ $book['type'] }}" data-color="{{ $book['color'] }}"><a href="/{{ $key }}/index.html"><span class="cover"><small>{{ $book['mode'] === 'documentation' ? 'Documentation' : 'Learn' }}@if ($book['tag'])<span class="tag">{{ $book['tag'] }}</span>@endif</small><b>{{ $book['title'] }}</b></span><div class="meter"><i></i></div><p>{{ $book['summary'] }}</p><p class="book-facts"><span data-book="{{ $book['slug'] }}" data-chapters="{{ $book['chapters'] }}">{{ $book['chapters'] }} chapters</span><span>{{ $book['place'] }}</span>@if (app(App\Library::class)->isBroken($key))<span class="badge changed">Something in it is not true</span>@endif</p></a></li>
 @endforeach
 </ul>
 <p class="empty" id="none" role="status" hidden>No book matches. Try another word, or the tab All.</p>

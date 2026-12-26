@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to `atendwa/codebook-library` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- A tab for each kind of project, a tag on each book, and a search over names, summaries and folders.
+
+### Changed
+
+- Needs PHP 8.4. The locked packages already did, so an installation on PHP 8.3 failed. Docker is not affected.
+
+### Fixed
+
+- A `book.json` with fields of the wrong kind no longer breaks the first page.
+- A style or picture that does not exist gives "not found" instead of an error.
+
+## [0.1.0] - 2026-12-25
+
+- First release.
+
+[0.2.0]: https://github.com/atendwa/codebook-library/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/atendwa/codebook-library/releases/tag/v0.1.0

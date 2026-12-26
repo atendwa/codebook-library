@@ -1,6 +1,6 @@
 ---
 title: What it is
-summary: One class, a few routes, and no data of its own.
+summary: Two classes, a few routes, and no data of its own.
 kind: introduction
 ---
 
@@ -10,6 +10,7 @@ stores nothing about a book: each visit looks at the folders again.
 | You want to change | Go to |
 |---|---|
 | Which folders count as a book | [Library](app/Library.php#Library) |
+| What a card on the first page says | [Book](app/Book.php#Book) |
 | The addresses | `routes/web.php` |
 | The first page | `resources/views/shelf.blade.php` |
 | How a book looks, or what is in it | Not here. That is [Codebook](https://github.com/atendwa/codebook) |
@@ -24,6 +25,6 @@ cp .env.example .env
 php artisan serve --port=4701
 ```
 
-It needs PHP 8.3 and Node 22. The projects are looked for in the folder around this one, or in `LIBRARY_PROJECTS`. `composer test` takes a few seconds.
+It needs PHP 8.4 and Node 22. The projects are looked for in the folder around this one, or in `LIBRARY_PROJECTS`. `composer test` takes a few seconds.
 
 There is no database, no queue and no assets to build. Keep it that way: people install it to read, not to look after.
