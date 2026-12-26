@@ -17,7 +17,7 @@ class LibraryTest extends TestCase
         config(['library.projects' => $this->projects]);
         $this->app->useStoragePath("{$this->projects}-storage");
 
-        foreach (['a/shop/.codebook' => 'Shop', 'b/shop/docs/codebook' => 'Other shop', 'a/shop/vendor/x/.codebook' => 'Not mine'] as $folder => $title) {
+        foreach (['a/shop/.codebook' => 'Shop', 'b/shop/docs/codebook' => 'Other shop', 'a/shop/vendor/x/.codebook' => 'Not mine', 'a/shop/.claude/worktrees/x/.codebook' => 'Not mine'] as $folder => $title) {
             File::ensureDirectoryExists("{$this->projects}/{$folder}/chapters");
             File::put("{$this->projects}/{$folder}/book.json", json_encode(['title' => $title, 'slug' => 'shop', 'source' => ['src'], 'parts' => [['title' => 'One', 'chapters' => ['first']]]]));
             File::put("{$this->projects}/{$folder}/chapters/first.md", "---\ntitle: First chapter\nsummary: One.\n---\n\nText.\n");
@@ -42,6 +42,22 @@ class LibraryTest extends TestCase
         $this->get('/nothing/index.html')->assertNotFound();
         $this->get('/shop/..%2f..%2f..%2fcomposer.json')->assertNotFound();
         $this->get('http://elsewhere.test/')->assertForbidden();
+    }
+
+    public function test_books_have_a_tab_and_a_tag_for_their_type(): void
+    {
+        $this->get('/')->assertDontSee('class="tag"', false)->assertDontSee('value="package"', false);
+
+        foreach (['a/shop/.codebook' => ['type' => 'package', 'public' => true], 'b/shop/docs/codebook' => ['type' => 'mobile']] as $folder => $fields) {
+            $file = "{$this->projects}/{$folder}/book.json";
+            File::put($file, json_encode([...json_decode(File::get($file), true), ...$fields]));
+        }
+
+        $this->get('/')->assertOk()->assertSee('Packages 1')->assertSee('Mobile apps 1')->assertDontSee('Projects 0')
+            ->assertSee('<span class="tag">Public package</span>', false)->assertSee('<span class="tag">Mobile app</span>', false);
+
+        File::put($file, json_encode(['title' => 'Odd', 'type' => ['nonsense']]));
+        $this->get('/')->assertOk()->assertSee('Odd');
     }
 
     public function test_a_new_book_is_found_without_visiting_the_shelf(): void

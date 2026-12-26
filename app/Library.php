@@ -14,10 +14,14 @@ use Symfony\Component\Finder\Finder;
  */
 class Library
 {
-    private const SKIP = ['vendor', 'node_modules', 'storage', 'tests'];
+    /** What a project can be, with the name of its tab. */
+    public const TYPES = ['project' => 'Projects', 'package' => 'Packages', 'mobile' => 'Mobile apps'];
+
+    /** Agents keep other checkouts of the same project in .claude, so each book would be there twice. */
+    private const SKIP = ['.claude', 'vendor', 'node_modules', 'storage', 'tests'];
 
     /**
-     * @return array<string, array{slug: string, title: string, summary: string, mode: string, color: string, chapters: int, place: string, folder: string, root: string, isBroken: bool}>
+     * @return array<string, array{slug: string, title: string, summary: string, mode: string, type: string, tag: string, color: string, chapters: int, place: string, folder: string, root: string, isBroken: bool}>
      */
     public function books(): array
     {
@@ -39,11 +43,15 @@ class Library
             }
 
             $mode = $book['mode'] ?? 'learn';
+            $type = in_array($book['type'] ?? '', array_keys(self::TYPES), true) ? $book['type'] : '';
+            $tag = Str::singular(self::TYPES[$type] ?? '');
             $books[$key] = [
                 'slug' => $slug,
                 'title' => $book['title'] ?? $slug,
                 'summary' => $book['summary'] ?? '',
                 'mode' => $mode,
+                'type' => $type,
+                'tag' => $tag !== '' && ($book['public'] ?? false) === true ? 'Public '.Str::lower($tag) : $tag,
                 'color' => $book['color'] ?? ($mode === 'documentation' ? 'blue' : 'iris'),
                 'chapters' => count(File::glob("{$folder}/chapters/*.md")),
                 'place' => Str::after($project, "{$projects}/"),

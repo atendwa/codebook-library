@@ -1,7 +1,9 @@
 {
-  "title": "How the library works",
+  "title": "Codebook library",
   "slug": "codebook-library",
   "mode": "documentation",
+  "type": "project",
+  "public": true,
   "summary": "A small Laravel app that finds every Codebook on a computer and shows them in one place.",
   "color": "iris",
   "source": ["app", "routes", "config/library.php", "resources", "tests", "Dockerfile", "compose.yaml", "README.md"],

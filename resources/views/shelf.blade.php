@@ -7,6 +7,20 @@
 <link rel="icon" href="/assets/book.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 <script>document.documentElement.dataset.theme = localStorage.getItem('codebook:theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')</script>
+<style>
+.single main { max-width: 1272px; margin-left: round(down, max(0px, (100% - 1272px) / 2), 24px) }
+@@container (min-width: 912px) { .shelf { --cards: 3 } }
+.shelf-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 48px }
+.shelf-tools .filter { flex: 1 1 16rem; max-width: 24rem; margin: 0 }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0 }
+.tabs label { position: relative; padding: 10px 14px; border: 1px solid var(--line); background: var(--raised); color: var(--ink-2); font-size: 16px; cursor: pointer }
+.tabs label:hover { border-color: var(--accent-line); color: var(--accent) }
+.tabs label:has(:checked) { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-strong); font-weight: 600 }
+.tabs label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+.tabs input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer }
+.cover small { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.tag { padding: 2px 8px; border: 1px solid rgb(255 255 255 / .4); color: #fff; font-weight: 600 }
+</style>
 </head>
 <body class="single">
 {!! file_get_contents("{$assets}/icons.svg") !!}
@@ -15,11 +29,40 @@
 @if ($books->isEmpty())
 <p class="empty">No books in {{ config('library.projects') }} yet. In a project, ask your agent to use the skill <code>writing-codebook</code>.</p>
 @else
+<form class="shelf-tools" role="search" onsubmit="return false">
+<fieldset class="tabs" aria-label="Kind of project">
+<label><input type="radio" name="type" value="" checked>All {{ $books->count() }}</label>
+@foreach (App\Library::TYPES as $type => $name)
+@if ($count = $books->where('type', $type)->count())
+<label><input type="radio" name="type" value="{{ $type }}">{{ $name }} {{ $count }}</label>
+@endif
+@endforeach
+</fieldset>
+<label class="filter"><span>Search</span><input type="search" name="search" autocomplete="off" spellcheck="false"></label>
+</form>
 <ul class="shelf">
 @foreach ($books as $key => $book)
-<li class="book" data-color="{{ $book['color'] }}"><a href="/{{ $key }}/index.html"><span class="cover"><small>{{ $book['mode'] === 'documentation' ? 'Documentation' : 'Learn' }}</small><b>{{ $book['title'] }}</b></span><div class="meter"><i></i></div><p>{{ $book['summary'] }}</p><p class="book-facts"><span data-book="{{ $book['slug'] }}" data-chapters="{{ $book['chapters'] }}">{{ $book['chapters'] }} chapters</span><span>{{ $book['place'] }}</span>@if ($book['isBroken'])<span class="badge changed">Something in it is not true</span>@endif</p></a></li>
+<li class="book" data-type="{{ $book['type'] }}" data-color="{{ $book['color'] }}"><a href="/{{ $key }}/index.html"><span class="cover"><small>{{ $book['mode'] === 'documentation' ? 'Documentation' : 'Learn' }}@if ($book['tag'])<span class="tag">{{ $book['tag'] }}</span>@endif</small><b>{{ $book['title'] }}</b></span><div class="meter"><i></i></div><p>{{ $book['summary'] }}</p><p class="book-facts"><span data-book="{{ $book['slug'] }}" data-chapters="{{ $book['chapters'] }}">{{ $book['chapters'] }} chapters</span><span>{{ $book['place'] }}</span>@if ($book['isBroken'])<span class="badge changed">Something in it is not true</span>@endif</p></a></li>
 @endforeach
 </ul>
+<p class="empty" id="none" role="status" hidden>No book matches. Try another word, or the tab All.</p>
+<script>
+(() => {
+  const form = document.querySelector('.shelf-tools')
+  const books = [...document.querySelectorAll('.book')]
+  const show = () => {
+    const words = form.search.value.toLowerCase().split(/\s+/)
+    for (const book of books) {
+      const text = book.textContent.toLowerCase()
+      book.hidden = (form.type.value && book.dataset.type !== form.type.value) || !words.every((word) => text.includes(word))
+    }
+    document.getElementById('none').hidden = books.some((book) => !book.hidden)
+  }
+  form.addEventListener('input', show)
+  // The browser puts back what was chosen when somebody returns from a book.
+  addEventListener('pageshow', show)
+})()
+</script>
 @endif
 <p class="home-end"><button data-theme><svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg><span>Light or dark</span></button></p>
 </main>
