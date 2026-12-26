@@ -1,0 +1,13 @@
+{
+  "title": "How the library works",
+  "slug": "codebook-library",
+  "mode": "documentation",
+  "summary": "A small Laravel app that finds every Codebook on a computer and shows them in one place.",
+  "color": "iris",
+  "source": ["app", "routes", "config/library.php", "resources", "tests", "Dockerfile", "compose.yaml", "README.md"],
+  "reader_knows": ["laravel"],
+  "parts": [
+    { "title": "Start here", "chapters": ["what-it-is", "from-folder-to-page"] },
+    { "title": "Before you change something", "chapters": ["what-to-know", "releasing"] }
+  ]
+}

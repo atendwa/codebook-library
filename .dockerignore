@@ -5,3 +5,5 @@ node_modules
 storage/books
 tests
 vendor
+.codebook
+.claude
