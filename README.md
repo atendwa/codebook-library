@@ -37,10 +37,19 @@ php artisan serve --port=4701
 
 It looks in the folder that holds `codebook-library`. For another one, set `LIBRARY_PROJECTS` in `.env`.
 
+## Tabs and search
+
+The first page has a tab for each kind of project, and a search over names, summaries and folders. A book says its kind in its `book.json`:
+
+| Field | Meaning |
+|---|---|
+| `"type"` | `project`, `package` or `mobile`. A book without it is only in the tab All |
+| `"public": true` | Anyone can install it, for example from Packagist. The tag then says "Public package" |
+
 ## Good to know
 
 - **It is for your own computer.** The pages hold source code, so it answers only to `localhost`, and has no sign-in.
-- It looks six folders deep, and skips `vendor`, `node_modules`, `storage` and `tests`.
+- It looks six folders deep, and skips `.claude` (other checkouts made by agents), `vendor`, `node_modules`, `storage` and `tests`.
 - The first visit to a book takes some seconds, because the pages are made then. They are made again when the code or a chapter changed.
 - No books yet? [Codebook](https://github.com/atendwa/codebook) says how to make one.
 
