@@ -30,7 +30,12 @@ it('sends the assets of Codebook and nothing else', function (): void {
 
 it('answers only to this computer', function (string $host, int $status): void {
     $this->get("http://{$host}/")->assertStatus($status);
-})->with([['localhost', 200], ['127.0.0.1', 200], ['elsewhere.test', 403], ['localhost.elsewhere.test', 403]]);
+})->with([
+    'its name' => ['localhost', 200],
+    'its address' => ['127.0.0.1', 200],
+    'another name' => ['elsewhere.test', 403],
+    'another name that starts the same' => ['localhost.elsewhere.test', 403],
+]);
 
 it('has a tab and a tag for each type of book', function (): void {
     $this->get('/')->assertDontSee('class="tag"', false)->assertDontSee('value="package"', false);
@@ -50,7 +55,20 @@ it('survives a book.json that makes no sense', function (string $content): void 
     File::put("{$this->projects}/b/shop/docs/codebook/book.json", $content);
 
     $this->get('/')->assertOk()->assertSee('b/shop');
-})->with(['{"title": ["a"], "type": ["nonsense"], "color": 5}', 'not json', '"text"', '']);
+})->with([
+    'wrong kinds of value' => ['{"title": ["a"], "type": ["nonsense"], "color": 5}'],
+    'not JSON' => ['not json'],
+    'JSON, but text' => ['"text"'],
+    'empty' => [''],
+]);
+
+it('shows markup in the title and summary of a book as text', function (): void {
+    $this->book('a/shop/.codebook', ['title' => '<script>alert(1)</script>', 'summary' => '<img src=x onerror=alert(2)>']);
+
+    $this->get('/')->assertOk()
+        ->assertSee(['<script>alert(1)</script>', '<img src=x onerror=alert(2)>'])
+        ->assertDontSee(['<script>alert(1)', '<img src=x'], escape: false);
+});
 
 it('says so when a book is not true any more', function (): void {
     $this->get('/')->assertDontSee('Something in it is not true');
@@ -71,7 +89,11 @@ it('starts the names of files where the book says', function (string $root, stri
     $this->book('a/shop/.codebook', ['root' => str_replace('{projects}', $this->projects, $root)]);
 
     expect(app(Library::class)->books()['shop']['root'])->toBe($this->projects . $expected);
-})->with([['../..', '/a'], ['{projects}/b', '/b'], ['', '/a/shop']]);
+})->with([
+    'from the book' => ['../..', '/a'],
+    'a full path' => ['{projects}/b', '/b'],
+    'nothing' => ['', '/a/shop'],
+]);
 
 it('says when there are no books', function (): void {
     File::cleanDirectory($this->projects);
