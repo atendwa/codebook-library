@@ -10,10 +10,12 @@
 <style>
 .single main { max-width: 1272px; margin-left: round(down, max(0px, (100% - 1272px) / 2), 24px) }
 @@container (min-width: 912px) { .shelf { --cards: 3 } }
-.shelf-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 48px }
-.shelf-tools .filter { flex: 1 1 16rem; max-width: 24rem; margin: 0 }
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0 }
-.tabs label { position: relative; padding: 10px 14px; border: 1px solid var(--line); background: var(--raised); color: var(--ink-2); font-size: 16px; cursor: pointer }
+/* Whole squares high, also when it wraps, or the cards below leave the lines of the page. A box covers the line on both sides: 49px. */
+.shelf-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 23px; width: calc(round(down, 100%, 24px) + 1px); margin: -1px 0 48px -1px }
+.shelf-tools .filter { gap: 0; width: calc(round(down, min(100% - 1px, 432px), 24px) + 1px); max-width: none; margin: 0; line-height: 24px }
+.shelf-tools .filter input { width: 100%; height: 49px }
+.tabs { display: flex; flex-wrap: wrap; gap: 23px 8px; min-width: 0; margin: 0; padding: 0; border: 0 }
+.tabs label { position: relative; height: 49px; padding: 0 14px; line-height: 47px; border: 1px solid var(--line); background: var(--raised); color: var(--ink-2); font-size: 16px; cursor: pointer }
 .tabs label:hover { border-color: var(--accent-line); color: var(--accent) }
 .tabs label:has(:checked) { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-strong); font-weight: 600 }
 .tabs label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
