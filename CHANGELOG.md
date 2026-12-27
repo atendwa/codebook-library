@@ -2,6 +2,12 @@
 
 All notable changes to `atendwa/codebook-library` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.2] - 2026-12-27
+
+### Fixed
+
+- The books stand on the squares of the page, also in height. The row with the tabs and the search was not a whole number of squares high.
+
 ## [0.2.1] - 2026-12-27
 
 ### Changed
