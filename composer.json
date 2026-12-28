@@ -12,7 +12,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "atendwa/codebook": "^0.3.3",
+        "atendwa/codebook": "^0.3.6",
         "laravel/framework": "^13.17"
     },
     "require-dev": {

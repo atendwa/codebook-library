@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 /**
- * @phpstan-type Card array{slug: string, title: string, summary: string, mode: string, type: string, tag: string, color: string, chapters: int, place: string, folder: string, root: string}
+ * @phpstan-type Card array{slug: string, title: string, summary: string, mode: string, type: string, tag: string, color: string, chapters: list<string>, place: string, folder: string, root: string}
  */
 final readonly class Book
 {
@@ -39,7 +39,7 @@ final readonly class Book
 
         return [
             'color' => $this->text('color', $mode === 'documentation' ? 'blue' : 'iris'),
-            'chapters' => count(File::glob("{$this->folder}/chapters/*.md")),
+            'chapters' => array_map(fn (string $file): string => basename($file, '.md'), glob("{$this->folder}/chapters/*.md") ?: []),
             'place' => Str::after($this->project, "{$projects}/"),
             'title' => $this->text('title', $this->slug()),
             'summary' => $this->text('summary', ''),
