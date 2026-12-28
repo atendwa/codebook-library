@@ -95,6 +95,12 @@ it('starts the names of files where the book says', function (string $root, stri
     'nothing' => ['', '/a/shop'],
 ]);
 
+it('names the chapters of a book, so that it can be marked as read', function (): void {
+    $this->get('/')->assertOk()
+        ->assertSee('data-mark="shop" data-title="Shop" data-slugs="first"', false)
+        ->assertSee('value="unread"', false);
+});
+
 it('says when there are no books', function (): void {
     File::cleanDirectory($this->projects);
 

@@ -2,6 +2,12 @@
 
 All notable changes to `atendwa/codebook-library` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- A button on each book to mark it as read, and tabs for what is still to read and what you have read. Needs the version of Codebook after 0.3.5.
+
 ## [0.2.2] - 2026-12-27
 
 ### Fixed
