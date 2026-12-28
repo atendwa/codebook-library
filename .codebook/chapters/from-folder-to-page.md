@@ -21,6 +21,9 @@ The book itself says what its project is, with `type` and `public` in `book.json
 `TYPES` does not have, gets no tag and is only in the tab All. The tabs and the search run in the browser, over the text that is on the cards. They do not
 look inside chapters.
 
+What somebody has read is only in their browser, so PHP cannot count it. The script of Codebook reads it, writes `data-progress` on each card and sends the event
+`progress`. The shelf listens to that and fills the tabs "To read" and "Read". With a Codebook that is too old for this, every book stays under "To read".
+
 ## Making the pages
 
 ```codebook

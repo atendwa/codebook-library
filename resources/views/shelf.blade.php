@@ -20,6 +20,7 @@
 .tabs label:has(:checked) { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-strong); font-weight: 600 }
 .tabs label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
 .tabs input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer }
+.shelf-tools .shelf-tabs { display: flex; flex-wrap: wrap; gap: 23px 32px }
 .cover small { display: flex; justify-content: space-between; align-items: center; gap: 8px }
 .tag { padding: 2px 8px; border: 1px solid rgb(255 255 255 / .4); color: #fff; font-weight: 600 }
 </style>
@@ -32,6 +33,7 @@
 <p class="empty">No books in {{ config('library.projects') }} yet. In a project, ask your agent to use the skill <code>writing-codebook</code>.</p>
 @else
 <form class="shelf-tools" role="search" onsubmit="return false">
+<div class="shelf-tabs">
 <fieldset class="tabs" aria-label="Kind of project">
 <label><input type="radio" name="type" value="" checked>All {{ $books->count() }}</label>
 @foreach (App\Library::TYPES as $type => $name)
@@ -40,27 +42,40 @@
 @endif
 @endforeach
 </fieldset>
+<fieldset class="tabs" aria-label="What you have read">
+<label><input type="radio" name="progress" value="" checked>Any</label>
+<label><input type="radio" name="progress" value="unread">To read <span id="unread"></span></label>
+<label><input type="radio" name="progress" value="read">Read <span id="read"></span></label>
+</fieldset>
+</div>
 <label class="filter"><span>Search</span><input type="search" name="search" autocomplete="off" spellcheck="false"></label>
 </form>
 <ul class="shelf">
 @foreach ($books as $key => $book)
-<li class="book" data-type="{{ $book['type'] }}" data-color="{{ $book['color'] }}"><a href="/{{ $key }}/index.html"><span class="cover"><small>{{ $book['mode'] === 'documentation' ? 'Documentation' : 'Learn' }}@if ($book['tag'])<span class="tag">{{ $book['tag'] }}</span>@endif</small><b>{{ $book['title'] }}</b></span><div class="meter"><i></i></div><p>{{ $book['summary'] }}</p><p class="book-facts"><span data-book="{{ $book['slug'] }}" data-chapters="{{ $book['chapters'] }}">{{ $book['chapters'] }} chapters</span><span>{{ $book['place'] }}</span>@if (app(App\Library::class)->isBroken($key))<span class="badge changed">Something in it is not true</span>@endif</p></a></li>
+<li class="book" data-type="{{ $book['type'] }}" data-color="{{ $book['color'] }}"><a href="/{{ $key }}/index.html"><span class="cover"><small>{{ $book['mode'] === 'documentation' ? 'Documentation' : 'Learn' }}@if ($book['tag'])<span class="tag">{{ $book['tag'] }}</span>@endif</small><b>{{ $book['title'] }}</b></span><div class="meter"><i></i></div><p>{{ $book['summary'] }}</p><p class="book-facts"><span data-book="{{ $book['slug'] }}" data-chapters="{{ count($book['chapters']) }}">{{ count($book['chapters']) }} {{ Str::plural('chapter', count($book['chapters'])) }}</span><span>{{ $book['place'] }}</span>@if (app(App\Library::class)->isBroken($key))<span class="badge changed">Something in it is not true</span>@endif</p></a><button type="button" class="mark" data-mark="{{ $book['slug'] }}" data-title="{{ $book['title'] }}" data-slugs="{{ implode(' ', $book['chapters']) }}"><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Mark as read</span></button></li>
 @endforeach
 </ul>
-<p class="empty" id="none" role="status" hidden>No book matches. Try another word, or the tab All.</p>
+<p class="empty" id="none" role="status" hidden>No book matches. Try another word or another tab.</p>
 <script>
 (() => {
   const form = document.querySelector('.shelf-tools')
   const books = [...document.querySelectorAll('.book')]
   const show = () => {
+    const isRead = (book) => book.dataset.progress === 'read'
+    const read = books.filter(isRead).length
+    document.getElementById('read').textContent = read
+    document.getElementById('unread').textContent = books.length - read
     const words = form.search.value.toLowerCase().split(/\s+/)
     for (const book of books) {
-      const text = book.textContent.toLowerCase()
-      book.hidden = (form.type.value && book.dataset.type !== form.type.value) || !words.every((word) => text.includes(word))
+      const text = book.querySelector('a').textContent.toLowerCase()
+      const isOther = form.progress.value && isRead(book) !== (form.progress.value === 'read')
+      book.hidden = isOther || (form.type.value && book.dataset.type !== form.type.value) || !words.every((word) => text.includes(word))
     }
     document.getElementById('none').hidden = books.some((book) => !book.hidden)
   }
   form.addEventListener('input', show)
+  // The script of Codebook says so when it knows what was read, and after each change.
+  document.addEventListener('progress', show)
   // The browser puts back what was chosen when somebody returns from a book.
   addEventListener('pageshow', show)
 })()

@@ -51,7 +51,10 @@ Without Docker, it looks in the folder that holds `codebook-library`. For anothe
 
 ## Usage
 
-The first page has a tab for each kind of project, and a search over names, summaries and folders. A book says its kind in its `book.json`:
+The first page has a tab for each kind of project, tabs for what you have read and what is still to read, and a search over names, summaries and folders.
+Read a book on paper, or before? **Mark as read** on its card. What you have read is kept in your browser, for `localhost` and `127.0.0.1` apart.
+
+A book says its kind in its `book.json`:
 
 | Field | Meaning |
 |---|---|
