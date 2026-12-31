@@ -35,6 +35,20 @@ class Library
     }
 
     /**
+     * A hue for each family, a golden angle apart, so that neighbours in the list never look alike.
+     *
+     * @param  array<string, Card>  $books
+     *
+     * @return array<string, int>
+     */
+    public function hues(array $books): array
+    {
+        $families = array_values(array_unique(array_column($books, 'family')));
+
+        return array_combine($families, array_map(fn (int $place): int => (int) round(256 + $place * 137.508) % 360, array_keys($families)));
+    }
+
+    /**
      * @return Card|null
      */
     public function find(string $key): ?array

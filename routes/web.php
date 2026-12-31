@@ -12,10 +12,15 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 $assets = base_path('vendor/atendwa/codebook/assets');
 
-Route::get('/', fn (Library $library): View => view('shelf', [
-    'books' => collect($library->books())->sortBy('title'),
-    'assets' => $assets,
-]));
+Route::get('/', function (Library $library) use ($assets): View {
+    $books = collect($library->books())->sortBy('title');
+
+    return view('shelf', [
+        'hues' => $library->hues($books->all()),
+        'assets' => $assets,
+        'books' => $books,
+    ]);
+});
 
 Route::get('/assets/{file}', function (string $file) use ($assets): BinaryFileResponse {
     $types = ['css' => 'text/css', 'js' => 'text/javascript', 'svg' => 'image/svg+xml', 'woff2' => 'font/woff2'];

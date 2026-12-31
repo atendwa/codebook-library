@@ -2,6 +2,12 @@
 
 All notable changes to `atendwa/codebook-library` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- The covers on the shelf have many more colours. Projects that belong together, by their folder or the first word of their name, share one.
+
 ## [0.2.4] - 2026-12-31
 
 ### Changed

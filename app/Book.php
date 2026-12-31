@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 /**
- * @phpstan-type Card array{slug: string, title: string, summary: string, mode: string, type: string, tag: string, color: string, chapters: list<string>, place: string, folder: string, root: string}
+ * @phpstan-type Card array{slug: string, title: string, summary: string, mode: string, type: string, tag: string, family: string, chapters: list<string>, place: string, folder: string, root: string}
  */
 final readonly class Book
 {
+    private const array ECOSYSTEMS = ['laravel', 'filament', 'nativephp'];
+
     /** @var array<array-key, mixed> */
     private array $settings;
 
@@ -38,18 +40,30 @@ final readonly class Book
         $type = $this->type();
 
         return [
-            'color' => $this->text('color', $mode === 'documentation' ? 'blue' : 'iris'),
             'chapters' => array_map(fn (string $file): string => basename($file, '.md'), glob("{$this->folder}/chapters/*.md") ?: []),
             'place' => Str::after($this->project, "{$projects}/"),
             'title' => $this->text('title', $this->slug()),
             'summary' => $this->text('summary', ''),
             'folder' => $this->folder,
+            'family' => $this->family($projects),
             'tag' => $this->tag($type),
             'slug' => $this->slug(),
             'root' => $this->root(),
             'mode' => $mode,
             'type' => $type,
         ];
+    }
+
+    /**
+     * Projects belong together when they share a folder of their own, or the first word of their name.
+     */
+    private function family(string $projects): string
+    {
+        $folders = explode('/', Str::after($this->project, "{$projects}/"));
+        $name = count($folders) > 2 ? $folders[1] : end($folders);
+        $words = array_diff(explode('-', Str::slug($name, dictionary: ['_' => '-'])), self::ECOSYSTEMS);
+
+        return (string) (Arr::first($words) ?? $name);
     }
 
     private function type(): string
