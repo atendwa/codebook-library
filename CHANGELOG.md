@@ -2,6 +2,16 @@
 
 All notable changes to `atendwa/codebook-library` are documented here, in the form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.4] - 2026-12-31
+
+### Changed
+
+- Comes with Codebook 0.3.7, which has newer versions of the parts inside the pages. Books look the same.
+
+### Security
+
+- Updates the packages for Markdown and email addresses, which had reported vulnerabilities.
+
 ## [0.2.3] - 2026-12-29
 
 ### Added
